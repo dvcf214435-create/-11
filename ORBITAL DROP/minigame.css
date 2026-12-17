@@ -1,0 +1,73 @@
+body{
+background-color: #121417;
+font-family: arial, bold;
+}
+.big{
+    margin: 15px;
+}
+.asd{
+  display: flex;
+  background-color: #25282e;
+  width: auto;
+  height: 150px;
+}
+h1{
+font-size:50px ;
+color:  #E63946;
+text-align: center;
+}
+
+.сборщик{
+display: flex;
+align-items: center;
+justify-content: center;
+flex-direction: row;
+gap: 50px;
+}
+.картинка1{
+display: flex;
+height: 300px;
+width: 500px;
+background-color:#274ae2 ;
+}
+.картинка2{
+display: flex;
+height: 300px;
+width: 500px;
+background-color:#F5C518 ;
+}
+.картинка3{
+display: flex;
+height: 300px;
+width: 500px;
+background-color:#E63946 ;
+}
+
+h2{
+font-size:50px ;
+color: #47c70c;
+text-align: center;
+}
+
+h3{
+font-size:35px;
+text-align: center;
+color:#E63946;
+}
+
+h4{
+font-size:35px;
+text-align: center;
+color:#F5C518;
+}
+
+h5{
+font-size:35px;
+text-align: center;
+color:#274ae2;
+}
+
+#лоримперии{
+font-size:25px ;
+color:  #E5E7EB;
+}

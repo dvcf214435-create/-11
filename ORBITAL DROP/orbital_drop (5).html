@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORBITAL DROP — Тактический аим-тренажёр</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background-color: #0b0d0f;
+    color: #e6e8eb;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 15px;
+  }
+  #game-container {
+    width: 1000px;
+    background-color: #121417;
+    border: 2px solid #2c313a;
+    border-radius: 6px;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.85);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .hud-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #181b20;
+    padding: 10px 16px;
+    border-bottom: 2px solid #2c313a;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+  .hud-group { display: flex; gap: 18px; align-items: center; }
+  .hud-stat span { color: #F5C518; font-size: 16px; }
+  .hud-hp span { color: #E63946; }
+  .controls-top { display: flex; gap: 8px; align-items: center; }
+  select, button {
+    background-color: #22262e;
+    color: #fff;
+    border: 1px solid #444b57;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.15s;
+  }
+  select:hover, button:hover { border-color: #F5C518; }
+  button.btn-start { background-color: #F5C518; color: #121417; border-color: #F5C518; }
+  button.btn-start:hover { background-color: #ffd43b; }
+  button.btn-restart { background-color: #E63946; color: #fff; border-color: #E63946; }
+  button.btn-restart:hover { background-color: #ff4d5a; }
+
+  .canvas-wrapper {
+    position: relative;
+    width: 1000px;
+    height: 560px;
+    background-color: #121417;
+  }
+  canvas {
+    display: block;
+    cursor: crosshair;
+  }
+
+  #overlay-screen {
+    position: absolute;
+    inset: 0;
+    background: rgba(18, 20, 23, 0.88);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+    z-index: 10;
+  }
+  #overlay-screen.hidden { display: none; }
+  #overlay-title {
+    font-size: 38px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #F5C518;
+    margin-bottom: 10px;
+  }
+  #overlay-desc {
+    font-size: 15px;
+    color: #b0b6c0;
+    max-width: 600px;
+    line-height: 1.5;
+    margin-bottom: 20px;
+  }
+
+  .bottom-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #181b20;
+    padding: 10px 16px;
+    border-top: 2px solid #2c313a;
+    gap: 12px;
+  }
+  .panel-section {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #121417;
+    padding: 6px 10px;
+    border-radius: 4px;
+    border: 1px solid #2c313a;
+  }
+  .section-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #8a929e;
+    font-weight: 700;
+    margin-right: 4px;
+  }
+  .tactic-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .tactic-btn.active {
+    border-color: #F5C518;
+    background-color: rgba(245, 197, 24, 0.15);
+    color: #F5C518;
+  }
+  .tactic-btn small { font-size: 10px; color: #9aa1ac; font-weight: 400; }
+  .stratagem-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+  }
+  .strat-item {
+    padding: 5px 9px;
+    border: 1px solid #353b45;
+    border-radius: 4px;
+    background: #1a1e24;
+  }
+  .strat-item.active-input {
+    border-color: #F5C518;
+    box-shadow: 0 0 10px rgba(245, 197, 24, 0.3);
+  }
+  .strat-item.ready {
+    border-color: #E63946;
+    background: rgba(230, 57, 70, 0.2);
+    animation: pulse 1s infinite;
+  }
+  .arrows { color: #F5C518; font-weight: 900; letter-spacing: 2px; font-size: 14px; }
+  .arrows span.done { color: #4ade80; }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+  .hints-bar {
+    background: #0f1114;
+    color: #7d8590;
+    font-size: 11px;
+    padding: 5px 16px;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #22262e;
+  }
+  .hints-bar b { color: #c9d1d9; }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+  <div class="hud-bar">
+    <div class="hud-group">
+      <div class="hud-stat hud-hp">HP КОМАНДИРА: <span id="hud-hp">100</span></div>
+      <div class="hud-stat">БОЙЦЫ: <span id="hud-squad">0/5</span></div>
+      <div class="hud-stat">ВОЛНА: <span id="hud-wave">1/3</span></div>
+      <div class="hud-stat">ТОЧНОСТЬ: <span id="hud-acc">100%</span></div>
+      <div class="hud-stat">ОЧКИ: <span id="hud-score">0</span></div>
+    </div>
+    <div class="controls-top">
+      <select id="select-faction" title="Выбор фракции">
+        <option value="bugs">Инсектоиды (Жуки)</option>
+        <option value="bots">Автоматоны (Роботы)</option>
+      </select>
+      <select id="select-diff" title="Уровень сложности">
+        <option value="cadet">Кадет (Легко)</option>
+        <option value="trooper" selected>Десантник (Норма)</option>
+        <option value="helldive">Адский десант (Сложно)</option>
+      </select>
+      <button id="btn-start" class="btn-start">СТАРТ</button>
+      <button id="btn-restart" class="btn-restart">ЗАНОВО</button>
+    </div>
+  </div>
+
+  <div class="canvas-wrapper">
+    <canvas id="gameCanvas" width="1000" height="560"></canvas>
+    <div id="overlay-screen">
+      <div id="overlay-title">ORBITAL DROP: ПОЛИГОН</div>
+      <div id="overlay-desc">
+        Выберите фракцию и сложность, затем нажмите <b>СТАРТ</b>.<br>
+        Расставьте отряд в левой зоне обороны (<b>ПКМ</b>), прикрывайте фланги на <b>WASD</b> и поражайте подсвеченные <b>слабые места</b> врагов.
+      </div>
+      <button id="btn-overlay-start" class="btn-start" style="font-size: 16px; padding: 10px 24px;">НАЧАТЬ ВЫСАДКУ</button>
+    </div>
+  </div>
+
+  <div class="bottom-panel">
+    <div class="panel-section">
+      <span class="section-label">Оружие:</span>
+      <button id="wpn-light" class="tactic-btn active">
+        <span>[1] Лёгкое</span>
+        <small>Быстрое / рикошет от брони</small>
+      </button>
+      <button id="wpn-heavy" class="tactic-btn">
+        <span>[2] Тяжёлое</span>
+        <small>Бронебойное / медленное</small>
+      </button>
+    </div>
+
+    <div class="panel-section">
+      <span class="section-label">Отряд (ПКМ в зоне обороны):</span>
+      <button id="unit-light" class="tactic-btn active">
+        <span>Штурмовик</span>
+        <small>Быстрый огонь (Лёгк.)</small>
+      </button>
+      <button id="unit-heavy" class="tactic-btn">
+        <span>Гранатомётчик</span>
+        <small>Пробитие брони (Тяж.)</small>
+      </button>
+    </div>
+
+    <div class="panel-section stratagem-box">
+      <span class="section-label">Стратагемы:</span>
+      <div id="strat-rocket" class="strat-item">
+        <div><b>[Q] Ракетный удар</b> <small id="cd-rocket" style="color:#F5C518">ГОТОВО</small></div>
+        <div class="arrows" id="seq-rocket">↑ → ↓ ↓</div>
+      </div>
+      <div id="strat-turret" class="strat-item">
+        <div><b>[E] Турель</b> <small id="cd-turret" style="color:#F5C518">ГОТОВО</small></div>
+        <div class="arrows" id="seq-turret">↓ ↑ → ←</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hints-bar">
+    <span><b>WASD</b> — движение | <b>ПРОБЕЛ</b> — рывок (кд 3с) | <b>ЛКМ</b> — огонь / сброс стратагемы | <b>P</b> — пауза</span>
+    <span><b>ПКМ</b> — поставить / передислоцировать бойца | <b>1 / 2 / Колесо</b> — смена оружия | <b>Q / E + Стрелки</b> — стратагемы, затем ЛКМ</span>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ================= КАНВАС И DOM =================
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  const DEFENSE_LINE_X = W * 0.45;
+
+  const $ = id => document.getElementById(id);
+  const hudHp = $('hud-hp'), hudSquad = $('hud-squad'), hudWave = $('hud-wave'),
+        hudAcc = $('hud-acc'), hudScore = $('hud-score');
+  const selectFaction = $('select-faction'), selectDiff = $('select-diff');
+  const btnStart = $('btn-start'), btnRestart = $('btn-restart');
+  const overlay = $('overlay-screen'), overlayTitle = $('overlay-title'),
+        overlayDesc = $('overlay-desc'), btnOverlayStart = $('btn-overlay-start');
+  const btnWpnLight = $('wpn-light'), btnWpnHeavy = $('wpn-heavy');
+  const btnUnitLight = $('unit-light'), btnUnitHeavy = $('unit-heavy');
+  const stratEls = { rocket: $('strat-rocket'), turret: $('strat-turret') };
+  const seqEls   = { rocket: $('seq-rocket'),   turret: $('seq-turret') };
+  const cdEls    = { rocket: $('cd-rocket'),    turret: $('cd-turret') };
+
+  // ================= ДАННЫЕ =================
+  const DIFFICULTIES = {
+    cadet:    { name: 'Кадет',         speedMult: 0.78, hpMult: 0.8,  dmgMult: 0.7, spawnRate: 2.3,  waves: [6, 8, 10],   heavyChance: 0.15 },
+    trooper:  { name: 'Десантник',     speedMult: 1.0,  hpMult: 1.0,  dmgMult: 1.0, spawnRate: 1.65, waves: [9, 13, 17],  heavyChance: 0.30 },
+    helldive: { name: 'Адский десант', speedMult: 1.25, hpMult: 1.25, dmgMult: 1.4, spawnRate: 1.2,  waves: [13, 18, 24], heavyChance: 0.45 }
+  };
+
+  const ENEMY_TYPES = {
+    bugs: [
+      { name: 'Скаут-жук',  hp: 30,  speed: 95,  armor: 0,  r: 14, dmg: 8,  score: 10, color: '#7ab648', weak: { dx: 0, dy: -7, r: 6 } },
+      { name: 'Прыгун',     hp: 22,  speed: 150, armor: 0,  r: 11, dmg: 6,  score: 15, color: '#a4d24a', hop: true, weak: { dx: 0, dy: -6, r: 5 } },
+      { name: 'Броненосец', hp: 110, speed: 55,  armor: 14, r: 20, dmg: 15, score: 30, color: '#55702f', weak: { dx: -3, dy: -11, r: 6 } }
+    ],
+    bots: [
+      { name: 'Дрон-скаут',   hp: 26,  speed: 110, armor: 2,  r: 12, dmg: 7,  score: 12, color: '#d95050', shooter: true, weak: { dx: 0, dy: 0, r: 5 } },
+      { name: 'Опустошитель', hp: 70,  speed: 70,  armor: 6,  r: 16, dmg: 12, score: 22, color: '#b84040', shooter: true, weak: { dx: 0, dy: -9, r: 6 } },
+      { name: 'Тяжёлый АТ',   hp: 140, speed: 45,  armor: 16, r: 22, dmg: 18, score: 35, color: '#8a2e2e', shooter: true, weak: { dx: 0, dy: -13, r: 7 } }
+    ]
+  };
+
+  const WEAPONS = {
+    light: { name: 'Лёгкое',  dmg: 10, rate: 0.16, speed: 900, pierce: 6,  color: '#ffe27a' },
+    heavy: { name: 'Тяжёлое', dmg: 34, rate: 0.55, speed: 640, pierce: 20, color: '#ff8c42' }
+  };
+
+  const UNITS = {
+    light: { name: 'Штурмовик',     hp: 60, color: '#4a90d9', dmg: 10, rate: 0.35, range: 380, pierce: 6,  speed: 900 },
+    heavy: { name: 'Гранатомётчик', hp: 80, color: '#d98c2b', dmg: 30, rate: 1.15, range: 330, pierce: 22, speed: 560, splash: 40 }
+  };
+
+  const STRATS = {
+    rocket: { cd: 20, seq: ['ArrowUp','ArrowRight','ArrowDown','ArrowDown'], label: '↑ → ↓ ↓', delay: 1.2, radius: 95, dmg: 180 },
+    turret: { cd: 30, seq: ['ArrowDown','ArrowUp','ArrowRight','ArrowLeft'], label: '↓ ↑ → ←', life: 12, range: 430, rate: 0.22, dmg: 14, pierce: 10 }
+  };
+
+  // ================= СОСТОЯНИЕ =================
+  let state = null;
+  let running = false;
+  let paused = false;
+  let lastT = performance.now();
+  let shake = 0;
+  let keys = {};
+  let mouse = { x: W / 2, y: H / 2 };
+  let mouseDown = false;
+  let curWeapon = 'light';
+  let curUnit = 'light';
+  let stratState = { active: null, progress: 0, armed: null };
+  const cds = { rocket: 0, turret: 0 };
+
+  // ================= УТИЛИТЫ =================
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const dist = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  function addParticles(x, y, color, n, spd) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = rand(40, spd || 220);
+      state.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+        life: rand(0.25, 0.6), max: 0.6, color, size: rand(1.5, 4) });
+    }
+  }
+
+  function addPopup(x, y, text, color, big) {
+    state.popups.push({ x, y, text, color, life: 1, big: !!big });
+  }
+
+  // ================= ВВОД =================
+  window.addEventListener('keydown', e => {
+    if (['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+    keys[e.code] = true;
+    if (!running || !state || state.over) return;
+    if (e.code === 'KeyP') { paused = !paused; return; }
+    if (e.code === 'Digit1') { selectWeapon('light'); return; }
+    if (e.code === 'Digit2') { selectWeapon('heavy'); return; }
+    if (e.code === 'Space' && state.commander.dashCd <= 0) {
+      state.commander.dashCd = 3; state.commander.dashT = 0.18;
+      addParticles(state.commander.x, state.commander.y, '#F5C518', 8, 120);
+      return;
+    }
+    if (stratState.active) {
+      const s = STRATS[stratState.active];
+      if (e.code === s.seq[stratState.progress]) {
+        stratState.progress++;
+        if (stratState.progress >= s.seq.length) {
+          stratState.armed = stratState.active;
+          stratState.active = null;
+          addPopup(state.commander.x, state.commander.y - 30, 'СТРАТАГЕМА ГОТОВА — ЛКМ', '#F5C518');
+        }
+      } else if (e.code.startsWith('Arrow') || e.code === stratState.active.toUpperCase() || e.code === 'Key' + stratState.active.toUpperCase()) {
+        cancelStrat();
+      }
+    } else {
+      if (e.code === 'KeyQ') beginStrat('rocket');
+      if (e.code === 'KeyE') beginStrat('turret');
+      if (e.code === 'Escape') cancelStrat();
+    }
+  });
+  window.addEventListener('keyup', e => { keys[e.code] = false; });
+  window.addEventListener('blur', () => { keys = {}; mouseDown = false; });
+
+  canvas.addEventListener('mousemove', e => {
+    const r = canvas.getBoundingClientRect();
+    mouse.x = (e.clientX - r.left) * (W / r.width);
+    mouse.y = (e.clientY - r.top) * (H / r.height);
+  });
+  canvas.addEventListener('mousedown', e => {
+    if (!running || !state || state.over || paused) return;
+    if (e.button === 2) { rightAction(); return; }
+    if (e.button === 0) {
+      if (stratState.active) { cancelStrat(); return; }
+      if (stratState.armed === 'rocket') { launchRocket(mouse.x, mouse.y); return; }
+      if (stratState.armed === 'turret') { placeTurret(mouse.x, mouse.y); return; }
+      mouseDown = true;
+    }
+  });
+  window.addEventListener('mouseup', e => { if (e.button === 0) mouseDown = false; });
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (!running || !state || state.over) return;
+    selectWeapon(curWeapon === 'light' ? 'heavy' : 'light');
+  }, { passive: false });
+
+  function rightAction() {
+    const c = state;
+    if (c.carry) {
+      if (mouse.x < DEFENSE_LINE_X - 12) { c.carry.x = clamp(mouse.x, 20, DEFENSE_LINE_X - 20); c.carry.y = clamp(mouse.y, 20, H - 20); c.carry = null; }
+      else addPopup(mouse.x, mouse.y, 'Только зона обороны!', '#E63946');
+      return;
+    }
+    if (mouse.x > DEFENSE_LINE_X) { addPopup(mouse.x, mouse.y, 'Зона обороны — левее', '#E63946'); return; }
+    let near = null;
+    for (const u of c.units) if (dist(mouse.x, mouse.y, u.x, u.y) < 26) { near = u; break; }
+    if (near) { c.carry = near; addPopup(near.x, near.y - 24, 'ПЕРЕНОС', '#F5C518'); return; }
+    if (c.units.length >= 5) { addPopup(mouse.x, mouse.y, 'Отряд полон (5/5)', '#E63946'); return; }
+    const spec = UNITS[curUnit];
+    c.units.push({ type: curUnit, x: mouse.x, y: mouse.y, hp: spec.hp, maxHp: spec.hp, cd: 0, ang: 0 });
+    addParticles(mouse.x, mouse.y, spec.color, 10, 100);
+    addPopup(mouse.x, mouse.y - 20, spec.name + ' на позиции', spec.color);
+  }
+
+  // ================= ОРУЖИЕ И ОТРЯД (UI) =================
+  function selectWeapon(w) {
+    curWeapon = w;
+    btnWpnLight.classList.toggle('active', w === 'light');
+    btnWpnHeavy.classList.toggle('active', w === 'heavy');
+  }
+  function selectUnit(u) {
+    curUnit = u;
+    btnUnitLight.classList.toggle('active', u === 'light');
+    btnUnitHeavy.classList.toggle('active', u === 'heavy');
+  }
+  btnWpnLight.addEventListener('click', () => selectWeapon('light'));
+  btnWpnHeavy.addEventListener('click', () => selectWeapon('heavy'));
+  btnUnitLight.addEventListener('click', () => selectUnit('light'));
+  btnUnitHeavy.addEventListener('click', () => selectUnit('heavy'));
+
+  // ================= СТРАТАГЕМЫ =================
+  function beginStrat(key) {
+    if (cds[key] > 0 || stratState.armed || stratState.active) return;
+    stratState.active = key;
+    stratState.progress = 0;
+  }
+  function cancelStrat() {
+    if (stratState.active) { stratState.active = null; stratState.progress = 0; }
+  }
+  function launchRocket(x, y) {
+    stratState.armed = null;
+    state.markers.push({ x, y, t: STRATS.rocket.delay });
+    addPopup(x, y - 20, 'ЦЕЛЬ ЗАХВАЧЕНА', '#F5C518');
+  }
+  function placeTurret(x, y) {
+    stratState.armed = null;
+    state.turrets.push({ x: clamp(x, 20, W - 20), y: clamp(y, 20, H - 20), life: STRATS.turret.life, cd: 0, ang: 0 });
+    cds.turret = STRATS.turret.cd;
+    addParticles(x, y, '#F5C518', 10, 100);
+  }
+  function updateStratUI() {
+    for (const key of ['rocket', 'turret']) {
+      const s = STRATS[key];
+      const doneCount = stratState.active === key ? stratState.progress : (stratState.armed === key ? s.seq.length : 0);
+      seqEls[key].innerHTML = s.label.split(' ').map((ch, i) => '<span class="' + (i < doneCount ? 'done' : '') + '">' + ch + '</span>').join(' ');
+      stratEls[key].classList.toggle('active-input', stratState.active === key);
+      stratEls[key].classList.toggle('ready', stratState.armed === key);
+      cdEls[key].textContent = cds[key] > 0 ? Math.ceil(cds[key]) + ' с' : (stratState.armed === key ? 'ЛКМ — ПРИМЕНИТЬ' : 'ГОТОВО');
+    }
+  }
+
+  // ================= ИГРА =================
+  function startGame() {
+    const diff = DIFFICULTIES[selectDiff.value];
+    state = {
+      diff,
+      faction: selectFaction.value,
+      commander: { x: 150, y: H / 2, hp: 100, maxHp: 100, dashCd: 0, dashT: 0, fireCd: 0 },
+      units: [], enemies: [], bullets: [], eBullets: [],
+      particles: [], popups: [], markers: [], turrets: [],
+      carry: null,
+      wave: 0, spawned: 0, spawnT: 1,
+      betweenWaves: true, wavePause: 2.5,
+      score: 0, kills: 0, fired: 0, hit: 0,
+      over: false, paused: false, banner: null, time: 0
+    };
+    cds.rocket = 0; cds.turret = 0;
+    stratState = { active: null, progress: 0, armed: null };
+    paused = false; running = true; mouseDown = false;
+    overlayTitle.style.color = '#F5C518';
+    btnOverlayStart.textContent = 'НАЧАТЬ ВЫСАДКУ';
+    overlay.classList.add('hidden');
+    updateHUD();
+  }
+
+  function endGame(win) {
+    state.over = true;
+    running = false;
+    overlayTitle.textContent = win ? 'СЕКТОР УДЕРЖАН' : 'КОМАНДИР ПАЛ';
+    overlayTitle.style.color = win ? '#4ade80' : '#E63946';
+    const acc = state.fired ? Math.round(state.hit / state.fired * 100) : 100;
+    overlayDesc.innerHTML = 'Очки: <b>' + state.score + '</b> &nbsp;·&nbsp; Убито: <b>' + state.kills +
+      '</b> &nbsp;·&nbsp; Точность: <b>' + acc + '%</b><br>' +
+      (win ? 'Демократия торжествует. Управляемый демократии salute!' : 'Перегруппировка — и повторная высадка. Долг превыше всего.');
+    btnOverlayStart.textContent = 'НОВЫЙ ДЕСАНТ';
+    overlay.classList.remove('hidden');
+  }
+
+  btnStart.addEventListener('click', startGame);
+  btnOverlayStart.addEventListener('click', startGame);
+  btnRestart.addEventListener('click', startGame);
+
+  function spawnEnemy() {
+    const types = ENEMY_TYPES[state.faction];
+    let t;
+    if (state.wave === 1 && Math.random() < 0.75) t = types[0];
+    else if (Math.random() < state.diff.heavyChance) t = types[2];
+    else t = Math.random() < 0.5 ? types[0] : types[1];
+    state.enemies.push({
+      type: t, name: t.name,
+      x: W + 30, y: rand(40, H - 40),
+      hp: t.hp * state.diff.hpMult, maxHp: t.hp * state.diff.hpMult,
+      speed: t.speed * state.diff.speedMult,
+      armor: t.armor, r: t.r, dmg: t.dmg, score: t.score, color: t.color,
+      weak: t.weak, shooter: !!t.shooter, hop: !!t.hop,
+      phase: Math.random() * 6.28, atkCd: rand(0.4, 1.2), dead: false, hitFlash: 0
+    });
+  }
+
+  function damageEnemy(e, dmg, crit, rico, hx, hy) {
+    if (e.dead) return;
+    e.hp -= dmg;
+    e.hitFlash = 0.12;
+    addParticles(hx, hy, crit ? '#F5C518' : (rico ? '#9aa3ad' : '#ff6b6b'), crit ? 8 : 4, 140);
+    if (crit) addPopup(hx, hy - 8, 'КРИТ ×3', '#F5C518');
+    if (rico) addPopup(e.x, e.y - e.r - 12, 'РИКОШЕТ', '#9aa3ad');
+    if (e.hp <= 0 && !e.dead) {
+      e.dead = true;
+      state.score += e.score;
+      state.kills++;
+      addPopup(e.x, e.y - e.r - 14, '+' + e.score, '#4ade80');
+      addParticles(e.x, e.y, e.color, 16, 200);
+      shake = Math.min(shake + 3, 10);
+    }
+  }
+
+  function explode(x, y, radius, dmg) {
+    addParticles(x, y, '#ff8c42', 26, 260);
+    addParticles(x, y, '#ffffff', 10, 320);
+    shake = Math.min(shake + 8, 16);
+    for (const e of state.enemies) {
+      if (dist(x, y, e.x, e.y) < radius + e.r) damageEnemy(e, dmg, false, false, e.x, e.y);
+    }
+  }
+
+  function damageCommander(amt) {
+    state.commander.hp -= amt;
+    shake = Math.min(shake + 5, 12);
+    addParticles(state.commander.x, state.commander.y, '#E63946', 6, 120);
+    if (state.commander.hp <= 0) endGame(false);
+  }
+
+  function fireFriendlyBullet(x, y, angle, spec, splash) {
+    state.bullets.push({
+      x: x + Math.cos(angle) * 14, y: y + Math.sin(angle) * 14,
+      vx: Math.cos(angle) * spec.speed, vy: Math.sin(angle) * spec.speed,
+      dmg: spec.dmg, pierce: spec.pierce, color: spec.color || '#ffe27a',
+      splash: splash || 0, life: 1.6
+    });
+    state.fired++;
+  }
+
+  // ================= ОБНОВЛЕНИЕ =================
+  function update(dt) {
+    const c = state.commander;
+    state.time += dt;
+    if (shake > 0) shake = Math.max(0, shake - dt * 18);
+
+    // Кулдауны стратагем
+    cds.rocket = Math.max(0, cds.rocket - dt);
+    cds.turret = Math.max(0, cds.turret - dt);
+    // Движение командира
+    let dx = 0, dy = 0;
+    if (keys['KeyW']) dy -= 1;
+    if (keys['KeyS']) dy += 1;
+    if (keys['KeyA']) dx -= 1;
+    if (keys['KeyD']) dx += 1;
+    if (dx || dy) { const l = Math.hypot(dx, dy); dx /= l; dy /= l; }
+    const mult = c.dashT > 0 ? 3 : 1;
+    c.x = clamp(c.x + dx * 240 * mult * dt, 20, W - 20);
+    c.y = clamp(c.y + dy * 240 * mult * dt, 20, H - 20);
+    c.dashCd = Math.max(0, c.dashCd - dt);
+    c.dashT = Math.max(0, c.dashT - dt);
+    c.fireCd = Math.max(0, c.fireCd - dt);
+
+    // Переносимый боец следует за курсором
+    if (state.carry) {
+      state.carry.x = clamp(mouse.x, 20, DEFENSE_LINE_X - 20);
+      state.carry.y = clamp(mouse.y, 20, H - 20);
+    }
+
+    // Огонь командира
+    if (mouseDown && c.fireCd <= 0 && !stratState.armed && !stratState.active) {
+      const wpn = WEAPONS[curWeapon];
+      c.fireCd = wpn.rate;
+      fireFriendlyBullet(c.x, c.y, Math.atan2(mouse.y - c.y, mouse.x - c.x), wpn, 0);
+    }
+
+    // Бойцы
+    for (const u of state.units) {
+      u.cd = Math.max(0, u.cd - dt);
+      const spec = UNITS[u.type];
+      let target = null, bd = spec.range;
+      for (const e of state.enemies) {
+        const d = dist(u.x, u.y, e.x, e.y);
+        if (d < bd) { bd = d; target = e; }
+      }
+      if (target) {
+        u.ang = Math.atan2(target.y - u.y, target.x - u.x);
+        if (u.cd <= 0) {
+          u.cd = spec.rate;
+          fireFriendlyBullet(u.x, u.y, u.ang, spec, spec.splash || 0);
+        }
+      }
+    }
+
+    // Турели
+    for (const t of state.turrets) {
+      t.life -= dt;
+      t.cd = Math.max(0, t.cd - dt);
+      let target = null, bd = STRATS.turret.range;
+      for (const e of state.enemies) {
+        const d = dist(t.x, t.y, e.x, e.y);
+        if (d < bd) { bd = d; target = e; }
+      }
+      if (target) {
+        t.ang = Math.atan2(target.y - t.y, target.x - t.x);
+        if (t.cd <= 0) {
+          t.cd = STRATS.turret.rate;
+          fireFriendlyBullet(t.x, t.y, t.ang, { dmg: STRATS.turret.dmg, pierce: STRATS.turret.pierce, speed: 800, color: '#F5C518' }, 0);
+        }
+      }
+    }
+    state.turrets = state.turrets.filter(t => t.life > 0);
+
+    // Враги
+    for (const e of state.enemies) {
+      if (e.dead) continue;
+      e.hitFlash = Math.max(0, e.hitFlash - dt);
+      let best = c, bd = dist(e.x, e.y, c.x, c.y);
+      for (const u of state.units) {
+        const d = dist(e.x, e.y, u.x, u.y);
+        if (d < bd) { bd = d; best = u; }
+      }
+      const stopDist = e.shooter ? 250 : (e.r + (best === c ? 16 : 13) + 6);
+      if (bd > stopDist) {
+        const a = Math.atan2(best.y - e.y, best.x - e.x);
+        let sp = e.speed;
+        if (e.hop) { e.phase += dt * 6; e.y += Math.sin(e.phase) * 42 * dt; sp *= 1.05; }
+        e.x += Math.cos(a) * sp * dt;
+        e.y += Math.sin(a) * sp * dt;
+        e.y = clamp(e.y, 26, H - 26);
+        e.atkCd = Math.max(0, e.atkCd - dt);
+      } else {
+        if (e.shooter) {
+          e.atkCd -= dt;
+          if (e.atkCd <= 0) {
+            e.atkCd = rand(1.2, 1.7);
+            const a = Math.atan2(best.y - e.y, best.x - e.x) + rand(-0.07, 0.07);
+            state.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320, dmg: e.dmg });
+          }
+        } else {
+          e.atkCd -= dt;
+          if (e.atkCd <= 0) {
+            e.atkCd = 0.9;
+            if (best === c) damageCommander(e.dmg * state.diff.dmgMult);
+            else {
+              best.hp -= e.dmg * state.diff.dmgMult;
+              addParticles(best.x, best.y, '#E63946', 5, 100);
+              if (best.hp <= 0) {
+                addPopup(best.x, best.y - 20, 'БОЕЦ ПОГИБ', '#E63946');
+                addParticles(best.x, best.y, best === c ? '' : UNITS[best.type].color, 14, 160);
+              }
+            }
+          }
+        }
+      }
+    }
+    state.enemies = state.enemies.filter(e => !e.dead);
+    state.units = state.units.filter(u => u.hp > 0);
+    if (state.carry && state.carry.hp <= 0) state.carry = null;
+
+    // Пули союзников
+    for (let i = state.bullets.length - 1; i >= 0; i--) {
+      const b = state.bullets[i];
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      b.life -= dt;
+      if (b.x < -20 || b.x > W + 20 || b.y < -20 || b.y > H + 20 || b.life <= 0) { state.bullets.splice(i, 1); continue; }
+      let done = false;
+      for (const e of state.enemies) {
+        if (e.dead) continue;
+        const dC = dist(b.x, b.y, e.x, e.y);
+        const wpx = e.x + e.weak.dx, wpy = e.y + e.weak.dy;
+        const dW = dist(b.x, b.y, wpx, wpy);
+        if (dC > e.r + 4 && dW > e.weak.r + 2) continue;
+        state.hit++;
+        let dmg = b.dmg, crit = false, rico = false;
+        if (dW <= e.weak.r + 2) { crit = true; dmg *= 3; }
+        else if (e.armor > b.pierce) { rico = true; dmg *= 0.1; }
+        damageEnemy(e, dmg, crit, rico, b.x, b.y);
+        if (b.splash) explode(b.x, b.y, b.splash, b.dmg * 0.7);
+        done = true;
+        break;
+      }
+      if (done) state.bullets.splice(i, 1);
+    }
+
+    // Пули врагов
+    for (let i = state.eBullets.length - 1; i >= 0; i--) {
+      const b = state.eBullets[i];
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.x < -20 || b.x > W + 20 || b.y < -20 || b.y > H + 20) { state.eBullets.splice(i, 1); continue; }
+      if (dist(b.x, b.y, c.x, c.y) < 16) { damageCommander(b.dmg * state.diff.dmgMult); state.eBullets.splice(i, 1); continue; }
+      let hitU = false;
+      for (const u of state.units) {
+        if (dist(b.x, b.y, u.x, u.y) < 13) {
+          u.hp -= b.dmg * state.diff.dmgMult;
+          addParticles(b.x, b.y, '#E63946', 4, 100);
+          hitU = true; break;
+        }
+      }
+      if (hitU) state.eBullets.splice(i, 1);
+    }
+
+    // Маркеры ракет
+    for (let i = state.markers.length - 1; i >= 0; i--) {
+      const m = state.markers[i];
+      m.t -= dt;
+      if (m.t <= 0) {
+        explode(m.x, m.y, STRATS.rocket.radius, STRATS.rocket.dmg);
+        state.markers.splice(i, 1);
+        if (stratState.armed === null) cds.rocket = STRATS.rocket.cd;
+      }
+    }
+    // Частицы, попапы, баннер
+    for (const p of state.particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; p.vx *= 0.94; p.vy *= 0.94; }
+    state.particles = state.particles.filter(p => p.life > 0);
+    for (const p of state.popups) { p.y -= 26 * dt; p.life -= dt * 0.9; }
+    state.popups = state.popups.filter(p => p.life > 0);
+    if (state.banner) { state.banner.life -= dt; if (state.banner.life <= 0) state.banner = null; }
+
+    // Волны
+    if (state.betweenWaves) {
+      state.wavePause -= dt;
+      if (state.wavePause <= 0) {
+        state.betweenWaves = false;
+        state.wave++;
+        state.spawned = 0;
+        state.spawnT = 0.8;
+        state.banner = { text: 'ВОЛНА ' + state.wave, life: 1.8 };
+      }
+    } else {
+      const total = state.diff.waves[state.wave - 1];
+      if (state.spawned < total) {
+        state.spawnT -= dt;
+        if (state.spawnT <= 0) {
+          spawnEnemy();
+          state.spawned++;
+          state.spawnT = state.diff.spawnRate * rand(0.6, 1.25);
+        }
+      } else if (state.enemies.length === 0) {
+        state.score += 50;
+        state.banner = { text: 'ВОЛНА ' + state.wave + ' ЗАЧИЩЕНА (+50)', life: 2.2 };
+        if (state.wave >= state.diff.waves.length) { endGame(true); return; }
+        state.betweenWaves = true;
+        state.wavePause = 2.6;
+      }
+    }
+
+    updateHUD();
+    updateStratUI();
+  }
+
+  function updateHUD() {
+    const c = state.commander;
+    hudHp.textContent = Math.max(0, Math.ceil(c.hp));
+    hudSquad.textContent = state.units.length + '/5';
+    hudWave.textContent = Math.min(Math.max(state.wave, 1), 3) + '/3';
+    hudAcc.textContent = (state.fired ? Math.round(state.hit / state.fired * 100) : 100) + '%';
+    hudScore.textContent = state.score;
+  }
+
+  // ================= ОТРИСОВКА =================
+  function draw() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#121417';
+    ctx.fillRect(0, 0, W, H);
+
+    // Сетка
+    ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 50) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 50) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    if (!state) return;
+
+    ctx.save();
+    if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
+
+    // Зона обороны
+    ctx.fillStyle = 'rgba(74,144,217,0.06)';
+    ctx.fillRect(0, 0, DEFENSE_LINE_X, H);
+    ctx.strokeStyle = 'rgba(74,144,217,0.5)';
+    ctx.setLineDash([10, 8]);
+    ctx.beginPath(); ctx.moveTo(DEFENSE_LINE_X, 0); ctx.lineTo(DEFENSE_LINE_X, H); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(74,144,217,0.55)';
+    ctx.font = 'bold 11px Segoe UI';
+    ctx.fillText('ЗОНА ОБОРОНЫ', 12, 20);
+
+    // Маркеры ракет
+    for (const m of state.markers) {
+      const p = 1 - m.t / STRATS.rocket.delay;
+      ctx.strokeStyle = '#E63946';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.arc(m.x, m.y, STRATS.rocket.radius, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(m.x, m.y, STRATS.rocket.radius * p, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(230,57,70,0.35)'; ctx.stroke();
+      ctx.fillStyle = '#E63946';
+      ctx.font = 'bold 13px Segoe UI';
+      ctx.textAlign = 'center';
+      ctx.fillText(m.t.toFixed(1), m.x, m.y - STRATS.rocket.radius - 8);
+      ctx.textAlign = 'left';
+    }
+
+    // Турели
+    for (const t of state.turrets) {
+      ctx.fillStyle = '#57606c';
+      ctx.beginPath(); ctx.arc(t.x, t.y, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#F5C518'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(t.x, t.y); ctx.lineTo(t.x + Math.cos(t.ang) * 18, t.y + Math.sin(t.ang) * 18); ctx.stroke();
+      ctx.fillStyle = 'rgba(245,197,24,0.9)';
+      ctx.fillRect(t.x - 12, t.y + 16, 24 * (t.life / STRATS.turret.life), 3);
+    }
+
+    // Бойцы
+    for (const u of state.units) {
+      const spec = UNITS[u.type];
+      ctx.fillStyle = spec.color;
+      ctx.beginPath(); ctx.arc(u.x, u.y, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = u === state.carry ? '#F5C518' : '#1a1e24';
+      ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(u.x, u.y); ctx.lineTo(u.x + Math.cos(u.ang) * 15, u.y + Math.sin(u.ang) * 15);
+      ctx.strokeStyle = '#e6e8eb'; ctx.lineWidth = 2.5; ctx.stroke();
+      if (u.hp < u.maxHp) {
+        ctx.fillStyle = '#333'; ctx.fillRect(u.x - 12, u.y - 18, 24, 4);
+        ctx.fillStyle = '#4ade80'; ctx.fillRect(u.x - 12, u.y - 18, 24 * clamp(u.hp / u.maxHp, 0, 1), 4);
+      }
+    }
+
+    // Командир
+    const c = state.commander;
+    ctx.fillStyle = c.dashT > 0 ? '#F5C518' : '#e8e8e8';
+    ctx.beginPath(); ctx.arc(c.x, c.y, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#3d5a80'; ctx.lineWidth = 3; ctx.stroke();
+    const ca = Math.atan2(mouse.y - c.y, mouse.x - c.x);
+    ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(c.x + Math.cos(ca) * 20, c.y + Math.sin(ca) * 20);
+    ctx.strokeStyle = '#F5C518'; ctx.lineWidth = 3; ctx.stroke();
+
+    // Враги
+    for (const e of state.enemies) {
+      ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : e.color;
+      ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+      if (e.armor > 0) {
+        ctx.strokeStyle = '#9aa3ad'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r - 2, 0, Math.PI * 2); ctx.stroke();
+      }
+      if (e.shooter) {
+        ctx.fillStyle = '#221'; ctx.fillRect(e.x - e.r * 0.5, e.y - 2, e.r, 4);
+      }
+      // Слабое место
+      const wpx = e.x + e.weak.dx, wpy = e.y + e.weak.dy;
+      const wr = e.weak.r * (1 + 0.18 * Math.sin(state.time * 6));
+      ctx.save();
+      ctx.shadowColor = '#F5C518'; ctx.shadowBlur = 8;
+      ctx.fillStyle = '#F5C518';
+      ctx.beginPath(); ctx.arc(wpx, wpy, wr, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#7a5c00';
+      ctx.beginPath(); ctx.arc(wpx, wpy, wr * 0.45, 0, Math.PI * 2); ctx.fill();
+      // HP
+      if (e.hp < e.maxHp) {
+        ctx.fillStyle = '#333'; ctx.fillRect(e.x - 14, e.y - e.r - 10, 28, 4);
+        ctx.fillStyle = '#E63946'; ctx.fillRect(e.x - 14, e.y - e.r - 10, 28 * clamp(e.hp / e.maxHp, 0, 1), 4);
+      }
+    }
+
+    // Пули
+    for (const b of state.bullets) {
+      ctx.strokeStyle = b.color; ctx.lineWidth = b.splash ? 4 : 2;
+      ctx.beginPath(); ctx.moveTo(b.x, b.y);
+      ctx.lineTo(b.x - b.vx * 0.016, b.y - b.vy * 0.016); ctx.stroke();
+    }
+    for (const b of state.eBullets) {
+      ctx.fillStyle = '#E63946';
+      ctx.beginPath(); ctx.arc(b.x, b.y, 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Частицы
+    for (const p of state.particles) {
+      ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Призрак бойца при наведении на зону
+    if (!state.carry && mouse.x < DEFENSE_LINE_X - 12 && running && !state.over) {
+      ctx.globalAlpha = 0.35;
+      ctx.fillStyle = UNITS[curUnit].color;
+      ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    // Прицел
+    const armedCol = stratState.armed === 'rocket' ? '#E63946' : (stratState.armed === 'turret' ? '#4a90d9' : '#F5C518');
+    ctx.strokeStyle = armedCol; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(mouse.x, mouse.y, stratState.armed ? 14 : 9, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(mouse.x - 14, mouse.y); ctx.lineTo(mouse.x - 5, mouse.y);
+    ctx.moveTo(mouse.x + 5, mouse.y); ctx.lineTo(mouse.x + 14, mouse.y);
+    ctx.moveTo(mouse.x, mouse.y - 14); ctx.lineTo(mouse.x, mouse.y - 5);
+    ctx.moveTo(mouse.x, mouse.y + 5); ctx.lineTo(mouse.x, mouse.y + 14);
+    ctx.stroke();
+
+    // Попапы
+    for (const p of state.popups) {
+      ctx.globalAlpha = clamp(p.life, 0, 1);
+      ctx.fillStyle = p.color;
+      ctx.font = (p.big ? 'bold 16px' : 'bold 12px') + ' Segoe UI';
+      ctx.textAlign = 'center';
+      ctx.fillText(p.text, p.x, p.y);
+    }
+    ctx.globalAlpha = 1;
+    ctx.textAlign = 'left';
+
+    // Баннер волны
+    if (state.banner) {
+      ctx.globalAlpha = clamp(state.banner.life, 0, 1);
+      ctx.fillStyle = '#F5C518';
+      ctx.font = '900 40px Segoe UI';
+      ctx.textAlign = 'center';
+      ctx.fillText(state.banner.text, W / 2, H / 2 - 10);
+      ctx.globalAlpha = 1;
+      ctx.textAlign = 'left';
+    }
+
+    // Между волнами — обратный отсчёт
+    if (state.betweenWaves && !state.over) {
+      ctx.fillStyle = 'rgba(18,20,23,0.55)';
+      ctx.fillRect(W / 2 - 140, H / 2 + 20, 280, 40);
+      ctx.fillStyle = '#b0b6c0';
+      ctx.font = 'bold 18px Segoe UI';
+      ctx.textAlign = 'center';
+      ctx.fillText('ВОЛНА ' + (state.wave + 1) + ' ЧЕРЕЗ ' + Math.ceil(state.wavePause) + ' с', W / 2, H / 2 + 46);
+      ctx.textAlign = 'left';
+    }
+
+    ctx.restore();
+
+    // Пауза
+    if (paused && !state.over) {
+      ctx.fillStyle = 'rgba(18,20,23,0.7)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#F5C518';
+      ctx.font = '900 44px Segoe UI';
+      ctx.textAlign = 'center';
+      ctx.fillText('ПАУЗА — P', W / 2, H / 2);
+      ctx.textAlign = 'left';
+    }
+  }
+
+  // ================= ЦИКЛ =================
+  function loop(t) {
+    const dt = Math.min((t - lastT) / 1000, 0.05);
+    lastT = t;
+    if (running && state && !state.over && !paused) update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  selectWeapon('light');
+  selectUnit('light');
+  updateStratUI();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
