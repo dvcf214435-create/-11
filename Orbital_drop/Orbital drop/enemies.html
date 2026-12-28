@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>ORBITAL DROP — Бестиарий</title>
+  <link rel="stylesheet" href="minigame.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo-block">
+      <h1 class="main-title">ORBITAL DROP</h1>
+    </div>
+    <nav class="menu">
+      <a href="сайт игры.html">Главная</a>
+      <a href="lore.html">Лор</a>
+      <a href="arsenal.html">Арсенал</a>
+      <a href="enemies.html" class="active">Бестиарий</a>
+      <a href="minigame.html" class="menu-play">Полигон</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Бестиарий противников</h1>
+    <p class="intro">Нажмите на карточку врага, чтобы показать его уязвимую зону.</p>
+
+    <div class="grid">
+      <div class="item-card" onclick="toggleWeak(this)">
+        <h3 class="red-title">Пехотинец Легиона</h3>
+        <p>Базовый боевой робот Стального легиона. Атакует очередями на средней дистанции.</p>
+        <div class="weak-spot">Уязвимая зона: Красный оптический сенсор на голове.</div>
+      </div>
+
+      <div class="item-card" onclick="toggleWeak(this)">
+        <h3 class="red-title">Тяжёлый крушитель</h3>
+        <p>Бронированный экзоскелет с тяжёлым вооружением. Лобовая броня не пробивается.</p>
+        <div class="weak-spot">Уязвимая зона: Охлаждающий блок на спине.</div>
+      </div>
+
+      <div class="item-card" onclick="toggleWeak(this)">
+        <h3 class="green-title">Охотник Роя</h3>
+        <p>Быстрый инсектоид, атакующий в ближнем бою большими группами.</p>
+        <div class="weak-spot">Уязвимая зона: Незащищённое брюшко под панцирем.</div>
+      </div>
+
+      <div class="item-card" onclick="toggleWeak(this)">
+        <h3 class="green-title">Кислотный плюющийся</h3>
+        <p>Крупная особь, ведущая огонь кислотными сгустками с дальней дистанции.</p>
+        <div class="weak-spot">Уязвимая зона: Светящийся мешок с кислотой на спине.</div>
+      </div>
+    </div>
+  </main>
+
+  <script src="gg.js"></script>
+</body>
+</html>

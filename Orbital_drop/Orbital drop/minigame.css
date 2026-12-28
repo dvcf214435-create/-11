@@ -1,0 +1,303 @@
+/* Анимации */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseTarget {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(245, 197, 24, 0.7);
+  }
+  70% {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 10px rgba(245, 197, 24, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(245, 197, 24, 0);
+  }
+}
+
+body {
+  background-color: #121417;
+  color: #D1D5DB;
+  font-family: Arial, sans-serif;
+  margin: 0;
+}
+
+/* Шапка и меню (display: flex) */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #1c1f24;
+  padding: 15px 40px;
+  border-bottom: 2px solid #F5C518;
+}
+
+.logo-block {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.main-title {
+  color: #E63946;
+  font-size: 30px;
+  margin: 0;
+}
+
+.menu {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.menu a {
+  color: #D1D5DB;
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: bold;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.menu a:hover,
+.menu a.active {
+  color: #F5C518;
+  transform: translateY(-2px);
+}
+
+.menu-play {
+  background-color: #F5C518;
+  color: #121417 !important;
+  padding: 8px 16px;
+  border-radius: 6px;
+}
+
+/* Контейнер */
+.container {
+  max-width: 1000px;
+  margin: 30px auto;
+  padding: 0 20px;
+  animation: fadeIn 0.4s ease-out;
+}
+
+.page-title {
+  color: #F5C518;
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.intro {
+  font-size: 20px;
+  color: #E5E7EB;
+  margin-bottom: 25px;
+}
+
+/* Строчный элемент (display: inline — пункт 7 ТЗ) */
+.inline-tag {
+  display: inline;
+  color: #F5C518;
+  font-weight: bold;
+}
+
+/* Grid-композиция на главной (display: grid — +1 балл по ТЗ) */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+/* Блоки и карточки */
+.box {
+  background-color: #1c1f24;
+  padding: 25px;
+  border-radius: 8px;
+  margin-bottom: 25px;
+  border-left: 4px solid #F5C518;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.box:hover {
+  transform: translateX(4px);
+  background-color: #21252b;
+}
+
+.box h2 {
+  color: #F5C518;
+  margin-top: 0;
+}
+
+.box li, .box p {
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 25px;
+  background-color: #1c1f24;
+  padding: 25px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.empire { border-left: 4px solid #2c3e91; }
+.legion { border-left: 4px solid #E63946; }
+.swarm  { border-left: 4px solid #2caf20; }
+
+.blue-title   { color: #4f6ef7; margin-top: 0; }
+.red-title    { color: #E63946; margin-top: 0; }
+.green-title  { color: #2caf20; margin-top: 0; }
+.yellow-title { color: #F5C518; margin-top: 0; }
+
+.card-img {
+  width: 260px;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* Кнопки (display: inline-block — пункт 7 ТЗ) */
+.btn {
+  display: inline-block;
+  background-color: #F5C518;
+  color: #121417;
+  font-size: 18px;
+  font-weight: bold;
+  text-decoration: none;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.btn:hover {
+  background-color: #E63946;
+  color: #FFFFFF;
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.filter-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 25px;
+}
+
+/* Сетка для карточек */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.item-card {
+  background-color: #1c1f24;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #2e323b;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.item-card:hover {
+  transform: translateY(-4px);
+  border-color: #F5C518;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+/* Уязвимая зона врага (display: none / display: block — пункт 7 ТЗ) */
+.weak-spot {
+  display: none;
+  background-color: #2a181b;
+  border-left: 3px solid #E63946;
+  padding: 10px;
+  margin-top: 12px;
+  color: #fca5a5;
+  animation: fadeIn 0.25s ease;
+}
+
+.item-card.show-weak .weak-spot {
+  display: block;
+}
+
+/* Полигон (мини-игра) */
+.game-panel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #1c1f24;
+  padding: 15px 25px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+#arena {
+  position: relative;
+  width: 100%;
+  height: 400px;
+  background-color: #1c1f24;
+  border: 2px solid #2e323b;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 25px;
+  transition: border-color 0.25s ease;
+}
+
+#arena:hover {
+  border-color: #F5C518;
+}
+
+.target {
+  position: absolute;
+  width: 45px;
+  height: 45px;
+  background-color: #E63946;
+  border: 3px solid #F5C518;
+  border-radius: 50%;
+  cursor: pointer;
+  animation: pulseTarget 1.2s infinite;
+  transition: transform 0.1s ease;
+}
+
+.target:active {
+  transform: scale(0.85);
+}
+
+.stratagem-box {
+  background-color: #1c1f24;
+  padding: 25px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+#combo-display {
+  font-size: 36px;
+  letter-spacing: 10px;
+  color: #F5C518;
+  margin: 15px 0;
+}

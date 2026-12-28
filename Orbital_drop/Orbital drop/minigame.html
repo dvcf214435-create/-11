@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>ORBITAL DROP — Полигон</title>
+  <link rel="stylesheet" href="minigame.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo-block">
+      <h1 class="main-title">ORBITAL DROP</h1>
+    </div>
+    <nav class="menu">
+      <a href="сайт игры.html">Главная</a>
+      <a href="lore.html">Лор</a>
+      <a href="arsenal.html">Арсенал</a>
+      <a href="enemies.html">Бестиарий</a>
+      <a href="minigame.html" class="menu-play">Полигон</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Тренировочный полигон</h1>
+
+    <div class="game-panel">
+      <span>Очки: <span id="score">0</span></span>
+      <span>Время: <span id="timer">20</span> сек.</span>
+      <span>Рекорд: <span id="best-score">0</span></span>
+      <button class="btn" onclick="startAimGame()">Начать стрельбу</button>
+    </div>
+
+    <div id="arena"></div>
+
+    <div class="stratagem-box">
+      <h2 class="yellow-title">Тренажёр стратагем (нажимайте стрелки на клавиатуре)</h2>
+      <div id="combo-display">↑ → ↓ ←</div>
+      <p id="combo-status">Нажмите «Новая комбинация» и вводите стрелки с клавиатуры.</p>
+      <button class="btn" onclick="newStratagem()">Новая комбинация</button>
+    </div>
+  </main>
+
+  <script src="gg.js"></script>
+</body>
+</html>

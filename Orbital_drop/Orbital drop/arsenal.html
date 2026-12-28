@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>ORBITAL DROP — Арсенал</title>
+  <link rel="stylesheet" href="minigame.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo-block">
+      <h1 class="main-title">ORBITAL DROP</h1>
+    </div>
+    <nav class="menu">
+      <a href="сайт игры.html">Главная</a>
+      <a href="lore.html">Лор</a>
+      <a href="arsenal.html" class="active">Арсенал</a>
+      <a href="enemies.html">Бестиарий</a>
+      <a href="minigame.html" class="menu-play">Полигон</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Арсенал и стратагемы</h1>
+    <p class="intro">Выберите категорию оружия и соберите комплект на высадку.</p>
+
+    <div class="box">
+      <h2>Ваш комплект:</h2>
+      <p><strong>Оружие:</strong> <span id="slot-weapon">Не выбрано</span> | <strong>Стратагема:</strong> <span id="slot-strat">Не выбрана</span></p>
+    </div>
+
+    <div class="filter-bar">
+      <button class="btn" onclick="filterItems('all')">Всё</button>
+      <button class="btn" onclick="filterItems('weapon')">Оружие</button>
+      <button class="btn" onclick="filterItems('stratagem')">Стратагемы</button>
+    </div>
+
+    <div class="grid">
+      <div class="item-card" data-type="weapon">
+        <h3 class="yellow-title">Штурмовая винтовка «Оплот»</h3>
+        <p>Урон: 55 | Бронепробитие: Среднее</p>
+        <button class="btn" onclick="equip('weapon', 'Винтовка «Оплот»')">Взять в слот</button>
+      </div>
+
+      <div class="item-card" data-type="weapon">
+        <h3 class="yellow-title">Плазменный карабин «Искра»</h3>
+        <p>Урон: 90 | Бронепробитие: Высокое</p>
+        <button class="btn" onclick="equip('weapon', 'Карабин «Искра»')">Взять в слот</button>
+      </div>
+
+      <div class="item-card" data-type="stratagem">
+        <h3 class="red-title">Орбитальный залп</h3>
+        <p>Комбинация: ↑ → ↓ ↓ ↓ | Перезарядка: 90 сек.</p>
+        <button class="btn" onclick="equip('stratagem', 'Орбитальный залп')">Взять в слот</button>
+      </div>
+
+      <div class="item-card" data-type="stratagem">
+        <h3 class="red-title">Сброс боеприпасов</h3>
+        <p>Комбинация: ↓ ↓ ↑ → | Перезарядка: 60 сек.</p>
+        <button class="btn" onclick="equip('stratagem', 'Сброс боеприпасов')">Взять в слот</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="gg.js"></script>
+</body>
+</html>
